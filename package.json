@@ -1,0 +1,12 @@
+{
+  "name": "self-path",
+  "version": "1.0.0",
+  "description": "SelfPath — Engineer Your Future Self. Identity-first career engineering for students.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}
