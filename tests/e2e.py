@@ -9,7 +9,7 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8765/"
 exe = sorted(glob.glob("/home/hatch/.cache/ms-playwright/chromium-*/chrome-linux64/chrome"))[-1]
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=exe, args=["--no-sandbox"])
+    browser = pw.chromium.launch(executable_path=exe, args=["--no-sandbox","--no-proxy-server"])
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
