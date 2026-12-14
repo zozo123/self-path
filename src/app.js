@@ -59,43 +59,80 @@ function render(){
 
 function home(){
   const started = state.maxStage > 1 || (A().curiosity||[]).length;
+  const sectors = SECTORS.map(x=>x.name);
   return `<main class="wrap"><section class="hero">
-    <div class="kicker">SelfPath — Engineer Your Future Self</div>
-    <h1>Decide who you want to become.<br>Then make it necessary.</h1>
-    <p class="lede">Not another career recommendation platform. SelfPath helps you discover who you want to become, reverse-engineer that identity, and design the circumstances — environment, commitments, relationships, responsibilities — that make developing into that person the natural consequence of meaningful work.</p>
-    <div class="note"><strong>Traditional:</strong> Education → Skills → Degree → Job search → Career<br>
-    <strong>SelfPath:</strong> Desired identity → Industry → Valuable problems → Circumstances → Responsibility → Required capabilities → Learning → Demonstrated identity</div>
-    <div class="row" style="margin-top:26px">
-      <button class="btn acc" data-act="start">${started ? "Continue your SelfPath" : "Begin — one question at a time"}</button>
-      <button class="btn ghost" data-act="demo">See a worked example first</button>
+    <div class="kicker rise">SelfPath — Engineer Your Future Self</div>
+    <h1 class="rise2">Decide who you<br>want to <em>become.</em><br>Then make it necessary.</h1>
+    <svg class="pathline" viewBox="0 0 1000 90" aria-hidden="true">
+      <path d="M10 78 C 260 78, 330 18, 560 34 S 880 12, 968 16" fill="none" stroke="#c7ff9f" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="10" cy="78" r="6" fill="#555"/><circle cx="972" cy="16" r="9" fill="#c7ff9f"/>
+    </svg>
+    <p class="lede rise3">Not another career recommendation platform. Discover who you want to become, reverse-engineer that identity, and design the circumstances — environment, commitments, relationships, responsibilities — that make growing into that person unavoidable.</p>
+    <div class="row rise3" style="margin-top:30px">
+      <button class="btn acc" data-act="start" style="font-size:18px;padding:18px 34px">${started ? "Continue your SelfPath →" : "Begin →"}</button>
+      <button class="btn ghost" data-act="demo" style="font-size:18px;padding:18px 30px">See a worked example</button>
     </div>
-    <p class="mut small">~15 minutes · No account · No backend · Answers never leave this device · Exportable PDF strategy at the end</p>
+    <p class="mut small">One question at a time · ~15 minutes · No account · Answers never leave this device</p>
+
+    <div class="ba" aria-label="Before and after: drag to transform">
+      <div class="side before"><div class="lbl">Today</div>
+        <div class="big">A student.<br>Courses. Hope.</div>
+        <ul><li>Education → degree → job search</li><li>Skills collected, proof missing</li><li>Motivation doing the heavy lifting</li></ul></div>
+      <div class="side after" id="ba-after"><div class="lbl">In three years</div>
+        <div class="big">A person with<br>an <em style="font-family:'Instrument Serif',serif;color:#c7ff9f">identity.</em></div>
+        <ul><li>Desired identity → industry → valuable problems</li><li>Circumstances that make capability necessary</li><li>Public proof: users, contributions, results</li></ul></div>
+      <input type="range" id="ba-range" min="4" max="96" value="45" aria-label="Drag: today to future self">
+    </div>
+    <p class="mut small" style="text-align:center">Drag. That's the whole product: engineer the circumstances between those two people.</p>
   </section>
+
+  <div class="marquee" aria-hidden="true"><div>${[...sectors,...sectors].map(n=>`<span><b>·</b>&nbsp; ${esc(n)}</span>`).join("")}</div></div>
+
   <div class="phases">
     ${[["01","Discover","Who am I? Who do I want to become?"],["02","Choose","Industry, ecosystem, professional identity"],["03","Invert","Reverse-engineer capabilities and proof"],["04","Engineer","Circumstances that make growth necessary"],["05","Execute","Open source, product, research, relationships"],["06","Evolve","Measure, learn, adapt, strengthen identity"]]
       .map(p=>`<div class="phase"><b>${p[0]}</b><strong>${p[1]}</strong><p>${p[2]}</p></div>`).join("")}
   </div>
-  <h3>The differentiation</h3>
+
+  <div class="kicker">The differentiation</div>
+  <h2>Career planning asks<br>what to <em>learn.</em><br>SelfPath asks who to <em>become.</em></h2>
   <table><tr><th>Conventional career platform</th><th>SelfPath</th></tr>
-  ${[["Recommends professions","Helps construct a professional identity"],["Recommends courses","Derives learning from necessary capabilities"],["Matches people with jobs","Helps people become valuable to an industry"],["Sets goals","Engineers circumstances"],["Measures activity","Measures demonstrated achievements"],["Produces recommendations","Produces an executable personal strategy"],["Career planning","Career engineering"]]
-    .map(r=>`<tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td></tr>`).join("")}</table>
-  <p class="mut">Built for undergraduates (18–25) in CS, engineering, math, physics, biology and related fields — starting possibly in Israel, thinking globally — and for career changers. Market signals drawn from Y Combinator and early-stage investors (Sequoia, Accel, a16z, Khosla, Bessemer, Lightspeed); every factual claim is sourced and dated, and nothing is fabricated.</p>
+  ${[["Recommends professions","Helps construct a professional identity"],["Recommends courses","Derives learning from necessary capabilities"],["Matches people with jobs","Helps people become valuable to an industry"],["Sets goals","Engineers circumstances"],["Measures activity","Measures demonstrated achievements"],["Produces recommendations","Produces an executable personal strategy"]]
+    .map(r=>`<tr><td class="mut">${r[0]}</td><td><strong>${r[1]}</strong></td></tr>`).join("")}</table>
+  <p class="mut">For undergraduates in CS, engineering, math, physics, biology — starting possibly in Israel, thinking globally — and for career changers. Fifteen sectors read as market signals from Y Combinator and Sequoia, Accel, a16z, Khosla, Bessemer, Lightspeed. Every factual claim sourced and dated; nothing fabricated.</p>
+  <div class="row" style="margin:34px 0 10px"><button class="btn acc" data-act="start" style="font-size:18px;padding:18px 34px">Engineer your future self →</button></div>
   </main>`;
 }
 
 function journey(){
   const s = state.stage, p = plan(), sec = sector();
-  const side = `<aside class="side"><div class="small mut">YOUR MAP · STAGE ${s} OF 12</div>
-    <div class="progress"><i style="width:${s/12*100}%"></i></div>
-    <ol>${STAGES.map((t,i)=>`<li><button data-stage="${i+1}" class="${s===i+1?"on":i+1<state.maxStage?"done":""}" ${i+1>state.maxStage?"disabled":""}><span class="n">${String(i+1).padStart(2,"0")}</span>${t}</button></li>`).join("")}</ol>
-    <div class="identity"><div class="small mut">IDENTITY FORMING</div>
-      <p style="margin:6px 0">${(A().curiosity||[]).length ? esc(identityStatement(A(), sec, role())) : "Answer the first questions and your future identity starts forming here — live, as you go."}</p>
-      <div class="small mut">${esc(sec.name)} · ${esc(role().name)} · ${A().hours||10}h/week</div></div></aside>`;
-  return `<main class="wrap"><div class="layout">${side}<section>${stageBody(s,p,sec)}
-    <div class="row" style="margin-top:36px;border-top:1px solid var(--line);padding-top:20px">
-      ${s>1?`<button class="btn ghost" data-act="prev">← Back</button>`:""}
-      ${s<12?`<button class="btn" data-act="next">Continue →</button>`:`<button class="btn acc" data-act="os">Open your operating system →</button>`}
-    </div></section></div></main>`;
+  const menu = `<details class="chaptermenu"><summary>Chapters ☰</summary><div class="menu">
+    ${STAGES.map((t,i)=>`<button data-stage="${i+1}" class="${s===i+1?"on":i+1<state.maxStage?"done":""}" ${i+1>state.maxStage?"disabled":""}><span class="n">${String(i+1).padStart(2,"0")}</span>${t}</button>`).join("")}
+  </div></details>`;
+  const identity = (A().curiosity||[]).length
+    ? `<div class="identitybanner"><div class="small">Identity forming · ${esc(sec.name)} · ${esc(role().name)} · ${A().hours||10}h/week</div>
+       <div style="margin-top:5px">${esc(identityStatement(A(), sec, role()))}</div></div>` : "";
+  let action;
+  if (s===1) {
+    action = state.q < QUESTIONS.length-1
+      ? `${state.q>0?`<button class="btn ghost back" data-act="qprev">←</button>`:""}<button class="btn acc next" data-act="qnext">Next question →</button>`
+      : `<button class="btn ghost back" data-act="qprev">←</button><button class="btn acc next" data-act="next">See the future you're choosing among →</button>`;
+  } else if (s<12) {
+    action = `<button class="btn ghost back" data-act="prev">← Back</button><button class="btn acc next" data-act="next">Next: ${STAGES[s]} →</button>`;
+  } else {
+    action = `<button class="btn ghost back" data-act="prev">← Back</button><button class="btn acc next" data-act="os">Open your operating system →</button>`;
+  }
+  return `<main>
+    <div class="progresswrap"><div class="narrow">
+      <div class="progressmeta">
+        <div><span class="kicker">Stage ${s} of 12</span> <strong style="margin-left:8px">${STAGES[s-1]}</strong></div>
+        ${menu}
+      </div>
+      <div class="progress"><i style="width:${s/12*100}%"></i></div>
+      ${identity}
+    </div></div>
+    <section class="narrow stagebody rise">${stageBody(s,p,sec)}</section>
+    <div class="actionbar"><div class="narrow">${action}</div></div>
+  </main>`;
 }
 
 function stageBody(s,p,sec){
@@ -120,11 +157,6 @@ function stage1(){
   const adaptive = adaptiveNote();
   return `<div class="kicker">Stage 1 · Discover yourself · Question ${state.q+1} of ${QUESTIONS.length}</div>
     <div class="q">${q.q}</div><p class="mut">${q.sub}</p>${adaptive}${input}
-    <div class="row">
-      ${state.q>0?`<button class="btn ghost" data-act="qprev">← Previous question</button>`:""}
-      ${state.q<QUESTIONS.length-1?`<button class="btn" data-act="qnext">Next question →</button>`
-        :`<button class="btn acc" data-act="next">See the future you're choosing among →</button>`}
-    </div>
     <p class="mut small" style="margin-top:16px">You don't need to know what you want yet. Uncertainty is data — the system designs experiments for it in Stage 3. Every answer changes what comes next; go back and change anything, anytime.</p>`;
 }
 function adaptiveNote(){
@@ -197,20 +229,20 @@ function ecosystemGraph(sec){
   groups.forEach(([g,items],gi)=>{
     const ang = gi/groups.length*Math.PI*2 - Math.PI/2;
     const gx = cx+Math.cos(ang)*250, gy = cy+Math.sin(ang)*185;
-    edges += `<line x1="${cx}" y1="${cy}" x2="${gx}" y2="${gy}" stroke="#ddd"/>`;
-    nodes += `<g class="node" data-eco="${esc(g)}"><circle cx="${gx}" cy="${gy}" r="34" fill="#fff" stroke="#bbb"/>
+    edges += `<line x1="${cx}" y1="${cy}" x2="${gx}" y2="${gy}" stroke="#333"/>`;
+    nodes += `<g class="node" data-eco="${esc(g)}"><circle cx="${gx}" cy="${gy}" r="34" fill="#161616" stroke="#444"/>
       <text x="${gx}" y="${gy+4}" text-anchor="middle" font-size="10.5" font-weight="700">${esc(g==="Open source"?"Open source":g==="Labs / universities"?"Labs":g.split(" ")[0])}</text></g>`;
     items.forEach((it,ii)=>{
       const a2 = ang + (ii-(items.length-1)/2)*0.34;
       const x = cx+Math.cos(a2)*318, y = cy+Math.sin(a2)*238;
-      edges += `<line x1="${gx}" y1="${gy}" x2="${x}" y2="${y}" stroke="#eee"/>`;
-      nodes += `<g class="node" data-eco="${esc(g)}: ${esc(it)}"><circle cx="${x}" cy="${y}" r="5" fill="#0a7a5c"/>
+      edges += `<line x1="${gx}" y1="${gy}" x2="${x}" y2="${y}" stroke="#2a2a2a"/>`;
+      nodes += `<g class="node" data-eco="${esc(g)}: ${esc(it)}"><circle cx="${x}" cy="${y}" r="5" fill="#c7ff9f"/>
         <text x="${x}" y="${y-10}" text-anchor="middle" font-size="10">${esc(it.length>26?it.slice(0,25)+"…":it)}</text></g>`;
     });
   });
   return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ecosystem map for ${esc(sec.name)}">${edges}
-    <circle cx="${cx}" cy="${cy}" r="52" fill="#111"/><text x="${cx}" y="${cy-2}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${esc(sec.name.split(" ")[0])}</text>
-    <text x="${cx}" y="${cy+14}" text-anchor="middle" fill="#ccc" font-size="10">you enter here</text>${nodes}</svg>
+    <circle cx="${cx}" cy="${cy}" r="52" fill="#c7ff9f"/><text x="${cx}" y="${cy-2}" text-anchor="middle" fill="#0c1a05" font-size="12" font-weight="700">${esc(sec.name.split(" ")[0])}</text>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" fill="#33511f" font-size="10">you enter here</text>${nodes}</svg>
     <p class="mut small" id="eco-detail">Tap any node: why it matters to you, specifically.</p>`;
 }
 function stage4(p,sec){
@@ -265,11 +297,11 @@ function stage6(p,sec){
   });
   gap.forEach(c=>{
     if(c.prereq&&pos[c.prereq]){const [x1,y1]=pos[c.prereq],[x2,y2]=pos[c.name];
-      edges+=`<path d="M${x1+58},${y1} C ${x1+95},${y1} ${x2-95},${y2} ${x2-58},${y2}" fill="none" stroke="#ccc" marker-end="url(#arr)"/>`;}
+      edges+=`<path d="M${x1+58},${y1} C ${x1+95},${y1} ${x2-95},${y2} ${x2-58},${y2}" fill="none" stroke="#444" marker-end="url(#arr)"/>`;}
   });
   gap.forEach(c=>{const [x,y]=pos[c.name];
-    nodes+=`<g><rect x="${x-58}" y="${y-26}" width="116" height="52" rx="10" fill="${c.status==="existing"?"#eef6f2":"#fff"}" stroke="${c.status==="existing"?"#0a7a5c":"#ccc"}"/>
-    <foreignObject x="${x-54}" y="${y-23}" width="108" height="46"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;line-height:1.25;text-align:center">${esc(c.name)}</div></foreignObject></g>`;});
+    nodes+=`<g><rect x="${x-58}" y="${y-26}" width="116" height="52" rx="10" fill="${c.status==="existing"?"#1d2f13":"#161616"}" stroke="${c.status==="existing"?"#c7ff9f":"#3a3a3a"}"/>
+    <foreignObject x="${x-54}" y="${y-23}" width="108" height="46"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;line-height:1.25;text-align:center;color:#e8e8e2">${esc(c.name)}</div></foreignObject></g>`;});
   const H=Math.max(220,...layers.map(L=>70+gap.filter(c=>c.layer===L).length*86));
   return `<div class="kicker">Stage 6 · Invert the problem</div>
   <h2>Reason backward from the person</h2>
@@ -283,8 +315,8 @@ function stage6(p,sec){
   </ol>
   <p class="mut">Mark what you already have. Honest marking makes the gap — and therefore the plan — real. Completing a course is not acquiring a capability; the mastery test is.</p>
   <svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Capability dependency graph">
-    <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="#bbb"/></marker></defs>
-    ${layers.map(L=>`<text x="${colW*(L-0.5)}" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#666">LAYER ${L}</text>`).join("")}
+    <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="#666"/></marker></defs>
+    ${layers.map(L=>`<text x="${colW*(L-0.5)}" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#a3a3a3">LAYER ${L}</text>`).join("")}
     ${edges}${nodes}</svg>
   ${gap.map(c=>`<div class="check"><input type="checkbox" data-cap="${esc(c.name)}" ${c.status==="existing"?"checked":""} aria-label="I already have: ${esc(c.name)}">
     <div><strong>${esc(c.name)}</strong> <span class="tag ${c.status==="existing"?"":"grey"}">${c.status}</span>
@@ -300,10 +332,10 @@ function stage7(p,sec){
   <h2>The most important stage in SelfPath</h2>
   <p class="lede">Willpower is a bad operating system. Circumstances are a good one. For every capability you need, design a real-world situation where developing it becomes <em>necessary</em> — because someone depends on you, a date is public, or feedback is unavoidable.</p>
   <svg class="graph" viewBox="0 0 760 120" role="img" aria-label="Circumstance chain">
-    ${chain.map((c,i)=>{const x=18+i*124;return `${i?`<path d="M${x-14},60 L${x-2},60" stroke="#0a7a5c" stroke-width="2" marker-end="url(#a2)"/>`:""}
-      <rect x="${x}" y="32" width="112" height="56" rx="11" fill="${i===0||i===5?"#111":"#fff"}" stroke="#ccc"/>
-      <foreignObject x="${x+5}" y="38" width="102" height="44"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10.5px;line-height:1.25;text-align:center;color:${i===0||i===5?"#fff":"#111"}">${c}</div></foreignObject>`;}).join("")}
-    <defs><marker id="a2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="#0a7a5c"/></marker></defs></svg>
+    ${chain.map((c,i)=>{const x=18+i*124;return `${i?`<path d="M${x-14},60 L${x-2},60" stroke="#c7ff9f" stroke-width="2" marker-end="url(#a2)"/>`:""}
+      <rect x="${x}" y="32" width="112" height="56" rx="11" fill="${i===0||i===5?"#c7ff9f":"#161616"}" stroke="#3a3a3a"/>
+      <foreignObject x="${x+5}" y="38" width="102" height="44"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10.5px;line-height:1.25;text-align:center;color:${i===0||i===5?"#0c1a05":"#e8e8e2"}">${c}</div></foreignObject>`;}).join("")}
+    <defs><marker id="a2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="#c7ff9f"/></marker></defs></svg>
   <h3>Circumstance Designer — one per missing capability</h3>
   ${missing.length?missing.map(c=>`<div class="card">
     <div class="small mut">DESIRED CAPABILITY</div><strong>${esc(c.name)}</strong>
@@ -638,6 +670,9 @@ function bind(){
     if(q==="curiosity"||q==="mode"||q==="field") { /* recommendations re-derive live */ }
     render();
   });
+  const ba=$("#ba-range");
+  if(ba){ const apply=()=>{ const a=$("#ba-after"); if(a) a.style.clipPath=`inset(0 0 0 ${100-Number(ba.value)}%)`; };
+    ba.oninput=apply; apply(); }
   const range=$("#qrange");
   if(range) range.oninput=()=>{ A().hours=Number(range.value); save();
     range.previousElementSibling.innerHTML=`${range.value}<span class="mut" style="font-size:18px"> hours / week</span>`; };

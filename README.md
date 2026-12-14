@@ -33,6 +33,15 @@ After the plan: a **personal career operating system** — commitments, evidence
 
 Operating loop: **Learn → Build → Contribute → Publish → Receive feedback → Adapt.**
 
+## Design
+
+Black canvas, lime signal, giant Instrument Sans/Serif type, pill buttons, and a
+**next → next → next** consumer-app flow: one screen, one decision, one giant
+button. Lessons taken product-by-product from the Bending Spoons portfolio
+(Remini's before→after, WeTransfer's one-job screens, komoot's route, Evernote's
+capture, Issuu's editorial finish) — and where SelfPath deliberately goes
+further — are documented in [docs/DESIGN.md](docs/DESIGN.md).
+
 ## Design principles
 
 - Identity first; courses last.
