@@ -33,6 +33,15 @@ After the plan: a **personal career operating system** — commitments, evidence
 
 Operating loop: **Learn → Build → Contribute → Publish → Receive feedback → Adapt.**
 
+**The achievement engine:** circumstances decide what becomes necessary; habits
+decide whether you show up daily until it compounds. Stage 7 and the operating
+system wire in the mechanism from James Clear's *Atomic Habits* (identity-based
+habits, the four laws, habit stacking, implementation intentions, the
+two-minute rule, environment design, never miss twice), Duhigg's keystone
+habits, and Fogg's tiny-habit anchoring — three keystone habits per plan,
+identity votes tracked daily, 1% compounding made visible. See
+[docs/ACHIEVEMENT.md](docs/ACHIEVEMENT.md).
+
 ## Design
 
 Black canvas, lime signal, giant Instrument Sans/Serif type, pill buttons, and a

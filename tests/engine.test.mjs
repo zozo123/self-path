@@ -80,3 +80,21 @@ test("scoring is deterministic and reasons are present", () => {
   assert.deepEqual(a.map(r=>[r.sector.id,r.score]), b.map(r=>[r.sector.id,r.score]));
   assert.ok(a[0].reasons.length >= 3);
 });
+
+test("achievement engine: keystone habits, four laws, compounding", () => {
+  const p = buildPlan(personas.roboticsUndergrad);
+  assert.equal(p.habits.keystone.length, 3);
+  assert.equal(p.habits.fourLaws.length, 4);
+  assert.ok(Math.abs(p.habits.compounding.year - 37.78) < 0.1);
+  for (const k of p.habits.keystone) {
+    assert.match(k.habitStack, /^After /);
+    assert.match(k.implementationIntention, /^I will /);
+    assert.match(k.twoMinute, /Two-minute/);
+    assert.match(k.recovery, /Never miss twice/);
+    assert.ok(sectorById("robotics").capabilities.some(c => c.name === k.capability));
+  }
+  // environment changes the stack anchor; limited hours change the dose
+  const q = buildPlan({ ...personas.limitedTime, environment: "independent" });
+  assert.match(q.habits.keystone[0].habitStack, /coffee/);
+  assert.match(q.habits.keystone[0].implementationIntention, /four days/);
+});

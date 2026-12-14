@@ -155,5 +155,68 @@ export function buildPlan(a) {
     gap: capabilityGap(a, sector), curriculum: curriculum(a, sector),
     roadmap: roadmap(a, sector, role), risks: risks(a, sector), weekly: weeklySchedule(a),
     experiments: experimentsFor(sector),
+    habits: habitSystem(a, sector, role),
+  };
+}
+
+/* ---------- The achievement engine ----------
+   Behavior-change mechanisms, paraphrased with attribution:
+   James Clear, Atomic Habits (2018) — identity-based habits, the four laws
+   (obvious / attractive / easy / satisfying), habit stacking, implementation
+   intentions, the two-minute rule, environment design, never miss twice.
+   Charles Duhigg, The Power of Habit (2012) — cue/routine/reward loop.
+   BJ Fogg, Tiny Habits (2019) — anchor tiny behaviors to existing routines.
+   SelfPath supplies the identity and the circumstances; these supply the
+   daily mechanism that makes showing up the path of least resistance. */
+
+const STACK_ANCHORS = {
+  lab: "After I sit down in the lab / library, I will",
+  startup: "After morning standup / first coffee, I will",
+  "big-tech": "After I close my first meeting, I will",
+  independent: "After I make coffee and open my laptop, I will",
+  mixed: "After breakfast, before opening any feed, I will",
+};
+const TWO_MINUTE = [
+  "open the repo / notebook and write one line about yesterday's problem",
+  "run one existing test or example and watch it pass",
+  "read one page of the current paper and underline one claim",
+  "write the first sentence of today's evidence note",
+  "open the issue tracker and comment on one thread",
+  "set up the environment so tomorrow starts in one click",
+];
+
+export function habitSystem(a, sector, role) {
+  const missing = capabilityGap(a, sector).filter(c => c.status === "missing");
+  const keystone = (missing.length ? missing : capabilityGap(a, sector)).slice(0, 3);
+  const anchor = STACK_ANCHORS[a.environment] || STACK_ANCHORS.mixed;
+  const hours = Number(a.hours || 10);
+  const dailyMin = Math.max(10, Math.round(hours * 60 / 6)); // ~6 days/week
+  return {
+    principle: "You do not rise to the level of your goals. You fall to the level of your systems. (Clear) SelfPath is the system; identity is the target; habits are the votes.",
+    compounding: { daily: "1% better per day", year: Math.pow(1.01, 365), note: "1.01^365 ≈ 37.8×. The plateau of latent potential: results lag effort, then arrive all at once. Most people quit in the valley — the system exists so you don't have to rely on motivation there." },
+    fourLaws: [
+      { law: "Make it obvious", stage: "Cue", selfpath: "Implementation intention + habit stack + environment design: the cue is a time, a place, and a preceding habit — never a mood." },
+      { law: "Make it attractive", stage: "Craving", selfpath: "Temptation bundling + a community where the desired behavior is the normal behavior. Join the room where your future identity is ordinary." },
+      { law: "Make it easy", stage: "Response", selfpath: "Two-minute starter, friction removed the night before, scope cut until starting is trivial. Master showing up before scaling up." },
+      { law: "Make it satisfying", stage: "Reward", selfpath: "Identity votes tracked visibly, evidence published, streak protected. What is rewarded is repeated; never miss twice." },
+    ],
+    inverse: "Break the competing habit by inversion: make it invisible (phone outside the room), unattractive (name its cost), hard (log out, add steps), unsatisfying (an accountability partner who sees the miss).",
+    keystone: keystone.map((c, i) => ({
+      capability: c.name,
+      identityVote: `I am becoming a ${role.name.toLowerCase()} in ${sector.name.toLowerCase()}; this session is a vote for that person.`,
+      implementationIntention: `I will work on ${c.name.toLowerCase()} for ${dailyMin} minutes at a fixed time, in a fixed place, ${hours <= 6 ? "four" : "six"} days a week.`,
+      habitStack: `${anchor} ${TWO_MINUTE[i % TWO_MINUTE.length]}.`,
+      twoMinute: `Two-minute version: ${TWO_MINUTE[i % TWO_MINUTE.length]}. Stopping after two minutes still counts — the vote matters before the volume.`,
+      environment: `Design the environment the night before: materials open, phone in another room, one visible cue for ${c.name.toLowerCase()}. Environment is the invisible hand; disciplined people just design better rooms.`,
+      circumstance: c.circumstance,
+      reward: "Log the vote in the operating system immediately; publish one piece of evidence weekly. The tracker is the reward.",
+      recovery: "Never miss twice. A missed day is an accident; the two-minute version the next day is the recovery, not a heroic catch-up.",
+    })),
+    weeklyReview: "Weekly review (Clear's habit scorecard, adapted): list the week's votes, mark + / − / = against the identity, keep what compounded, cut one friction, add one cue. Quarterly: re-examine the identity itself — habits serve the person, not the reverse.",
+    sources: [
+      "James Clear, Atomic Habits (2018) — identity-based habits, four laws, habit stacking, two-minute rule, environment design. Clear's ongoing work: the 3-2-1 newsletter and jamesclear.com articles (Atomic Habits is his book).",
+      "Charles Duhigg, The Power of Habit (2012) — cue / routine / reward; keystone habits.",
+      "BJ Fogg, Tiny Habits (2019) — anchor tiny behaviors to existing routines; celebration as reward.",
+    ],
   };
 }

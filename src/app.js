@@ -93,7 +93,15 @@ function home(){
       .map(p=>`<div class="phase"><b>${p[0]}</b><strong>${p[1]}</strong><p>${p[2]}</p></div>`).join("")}
   </div>
 
-  <div class="kicker">The differentiation</div>
+  <div class="kicker">The achievement engine</div>
+  <h2>Systems beat goals.<br>Identity beats <em>both.</em></h2>
+  <p class="lede">Built on the mechanism from James Clear's <em>Atomic Habits</em>: every action is a vote for who you're becoming. SelfPath designs the identity and the circumstances; the four laws make showing up automatic.</p>
+  <div class="grid2">
+    ${[["1 · Make it obvious","A cue, a time, a place, a habit stack. Never a mood."],["2 · Make it attractive","Join the room where your future identity is ordinary."],["3 · Make it easy","Two-minute starters. Master showing up before scaling up."],["4 · Make it satisfying","Identity votes, tracked. Never miss twice."]]
+      .map(l=>`<div class="card"><strong>${l[0]}</strong><p class="small mut" style="margin:6px 0 0">${l[1]}</p></div>`).join("")}
+  </div>
+  <p class="mut small">1% better per day compounds to ~37.8\u00d7 in a year. The plan exists so you survive the valley where effort hasn't paid off yet.</p>
+  <div class="kicker" style="margin-top:48px">The differentiation</div>
   <h2>Career planning asks<br>what to <em>learn.</em><br>SelfPath asks who to <em>become.</em></h2>
   <table><tr><th>Conventional career platform</th><th>SelfPath</th></tr>
   ${[["Recommends professions","Helps construct a professional identity"],["Recommends courses","Derives learning from necessary capabilities"],["Matches people with jobs","Helps people become valuable to an industry"],["Sets goals","Engineers circumstances"],["Measures activity","Measures demonstrated achievements"],["Produces recommendations","Produces an executable personal strategy"]]
@@ -344,6 +352,7 @@ function stage7(p,sec){
     <p class="small mut">Mastery evidence: ${esc(c.mastery)}</p>
     <button class="btn ghost" data-commit="${esc(c.name)}" data-circ="${esc(c.circumstance)}">Commit to this circumstance</button></div>`).join("")
     :`<div class="note">You marked every capability as existing. Either you're ready — go prove it in Stage 8 — or revisit Stage 6 with more honesty.</div>`}
+  ${achievementEngine(p,sec)}
   <h3>Design your own commitment</h3>
   <div class="card">
     <label class="small mut">Circumstance (environment, people, community)</label><input type="text" id="cm-circ" placeholder="e.g. Join the lab's weekly meeting; own their data pipeline">
@@ -357,6 +366,46 @@ function stage7(p,sec){
     <input type="checkbox" data-commit-done="${i}" ${c.done?"checked":""} aria-label="Mark commitment done">
     <div><strong>${esc(c.circumstance)}</strong>${c.capability?` <span class="tag">${esc(c.capability)}</span>`:""}
     <div class="small mut">${esc(c.responsibility||"")}${c.deadline?` · by ${esc(c.deadline)}`:""}${c.accountability?` · feedback: ${esc(c.accountability)}`:""}</div></div></div>`).join("")}`:""}`;
+}
+
+/* ---------- Achievement engine (Atomic Habits mechanism) ---------- */
+function compoundingChart(){
+  const W=760,H=240,pts=[];
+  for(let d=0;d<=365;d+=5){ const x=50+d/365*(W-90), y=H-36-Math.pow(1.01,d)/37.8*(H-70); pts.push(`${x.toFixed(0)},${y.toFixed(0)}`); }
+  return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="1 percent better every day compounds to about 37.8 times in a year">
+    <line x1="50" y1="${H-36}" x2="${W-40}" y2="${H-36}" stroke="#333"/>
+    <line x1="50" y1="${H-36}" x2="${W-40}" y2="46" stroke="#555" stroke-dasharray="5 6"/>
+    <text x="${W-46}" y="40" text-anchor="end" font-size="12" fill="#a3a3a3">what you expect (linear)</text>
+    <polyline points="${pts.join(" ")}" fill="none" stroke="#c7ff9f" stroke-width="3" stroke-linecap="round"/>
+    <text x="58" y="${H-58}" font-size="12" fill="#a3a3a3">the valley: effort in, results lag</text>
+    <text x="${W-46}" y="${H-120}" text-anchor="end" font-size="13" font-weight="700" fill="#c7ff9f">1.01^365 \u2248 37.8\u00d7</text>
+    <text x="50" y="${H-12}" font-size="11" fill="#777">day 0</text>
+    <text x="${W-40}" y="${H-12}" text-anchor="end" font-size="11" fill="#777">day 365</text></svg>`;
+}
+function achievementEngine(p,sec){
+  const h=p.habits;
+  return `<h3 style="font-size:30px;letter-spacing:-.02em;margin-top:52px">The achievement engine</h3>
+  <p class="lede">Circumstances decide <em>what</em> becomes necessary. Habits decide whether you show up daily until it compounds. This is the mechanism from James Clear's <em>Atomic Habits</em> — identity-based habits — wired into your plan.</p>
+  <div class="note">${esc(h.principle)}</div>
+  ${compoundingChart()}
+  <p class="mut small">${esc(h.compounding.note)}</p>
+  <div class="grid2">${h.fourLaws.map((l,i)=>`<div class="card">
+    <div class="small" style="color:var(--lime);font-weight:700;letter-spacing:.12em">LAW ${i+1} · ${esc(l.stage.toUpperCase())}</div>
+    <h3 style="margin:6px 0">${esc(l.law)}</h3><p class="small" style="margin:0">${esc(l.selfpath)}</p></div>`).join("")}</div>
+  <p class="mut small">${esc(h.inverse)}</p>
+  <h3>Your three keystone habits</h3>
+  <p class="mut">One per missing capability that matters most. Each is a daily vote for the identity — small, obvious, easy, satisfying.</p>
+  ${h.keystone.map((k,i)=>`<div class="card">
+    <div class="row"><strong style="font-size:18px">${i+1}. ${esc(k.capability)}</strong><span class="tag">identity vote</span></div>
+    <p class="small" style="margin:10px 0 4px"><strong>Vote:</strong> ${esc(k.identityVote)}</p>
+    <p class="small" style="margin:4px 0"><strong>Implementation intention:</strong> ${esc(k.implementationIntention)}</p>
+    <p class="small" style="margin:4px 0"><strong>Habit stack:</strong> ${esc(k.habitStack)}</p>
+    <p class="small" style="margin:4px 0"><strong>Make it easy:</strong> ${esc(k.twoMinute)}</p>
+    <p class="small" style="margin:4px 0"><strong>Environment:</strong> ${esc(k.environment)}</p>
+    <p class="small" style="margin:4px 0"><strong>Reward:</strong> ${esc(k.reward)} <strong>Recovery:</strong> ${esc(k.recovery)}</p>
+  </div>`).join("")}
+  <div class="note">${esc(h.weeklyReview)}</div>
+  <p class="mut small">Sources, paraphrased with attribution — read the originals: ${h.sources.map(esc).join(" · ")}</p>`;
 }
 
 /* ---------- Stage 8 ---------- */
@@ -502,6 +551,7 @@ function osView(){
       ${p.weekly.map(w=>`<p class="small"><strong>${w.hours}h</strong> — ${w.block}</p>`).join("")}
       <p class="small mut">Monthly: reflection entry below. Quarterly: re-run Stage 11, revise identity if evidence says so, regenerate the PDF.</p></div>
   </div>
+  ${votesView(p)}
   <h3>Log an outcome</h3>
   <div class="card">
     <select id="log-kind" aria-label="Entry type">${kinds.map(k=>`<option>${k}</option>`).join("")}</select>
@@ -518,6 +568,26 @@ function osView(){
   ${state.snapshots.length?state.snapshots.map((s,i)=>`<div class="check"><div><strong>${esc(s.label)}</strong>
     <span class="small mut">${esc(s.date)}</span> <button class="chip" data-restore="${i}">Restore</button></div></div>`).join(""):""}
   </main>`;
+}
+
+
+function votesView(p){
+  const today = new Date().toISOString().slice(0,10);
+  const votes = state.votes || {};
+  const cast = votes[today] || [];
+  // streak: consecutive days ending today or yesterday with >=1 vote
+  let streak = 0; const d = new Date();
+  if(!(votes[today]||[]).length) d.setDate(d.getDate()-1);
+  while((votes[d.toISOString().slice(0,10)]||[]).length){ streak++; d.setDate(d.getDate()-1); }
+  const yesterday = new Date(Date.now()-864e5).toISOString().slice(0,10);
+  const missedYesterday = !(votes[yesterday]||[]).length && Object.keys(votes).length>0;
+  const total = Object.values(votes).reduce((n,v)=>n+v.length,0);
+  return `<h3>Identity votes</h3>
+  <p class="mut">Every action is a vote for the person you want to become. Cast today's votes — the two-minute version counts. Streak: <strong style="color:var(--lime)">${streak} day${streak===1?"":"s"}</strong> · total votes: <strong style="color:var(--lime)">${total}</strong></p>
+  ${missedYesterday && !cast.length ? `<div class="note warn"><strong>Never miss twice.</strong> Yesterday was the accident. Today's two-minute vote is the recovery — not a heroic catch-up.</div>` : ""}
+  ${p.habits.keystone.map((k,i)=>`<div class="check">
+    <input type="checkbox" data-vote="${i}" ${cast.includes(i)?"checked":""} aria-label="Cast vote: ${esc(k.capability)}">
+    <div><strong>${esc(k.capability)}</strong><div class="small mut">${esc(k.habitStack)}</div></div></div>`).join("")}`;
 }
 
 /* ---------- Data view ---------- */
@@ -577,7 +647,11 @@ function documentHTML(onePage){
   ${secHtml(9,"Circumstance engineering strategy",table(["Capability","Circumstance that makes it necessary"],
     p.gap.filter(c=>c.status==="missing").map(c=>[esc(c.name),esc(c.circumstance)]))
     +(state.commitments.length?`<p>Committed: ${state.commitments.map(c=>esc(c.circumstance)).join("; ")}.</p>`:"")
-    +`<p>Healthy accountability only: achievable, ethical, reversible.</p>`)}
+    +`<p>Healthy accountability only: achievable, ethical, reversible.</p>
+      <h3>The achievement engine (Atomic Habits mechanism)</h3><p>${esc(p.habits.principle)}</p>
+      ${table(["Keystone habit","Implementation intention","Habit stack","Two-minute version"],
+        p.habits.keystone.map(k=>[esc(k.capability),esc(k.implementationIntention),esc(k.habitStack),esc(k.twoMinute)]))}
+      <p>${esc(p.habits.weeklyReview)}</p>`)}
   ${secHtml(10,"Open-source contribution roadmap",table(["Repository","Purpose","Difficulty","Start"],
     sec.oss.map(o=>[`<a href="${o.url}">${o.handle}</a>`,esc(o.purpose),o.difficulty,esc(o.start)]))
     +`<p>Verified ${"2026-12-14"} via GitHub API. Progression: user → reproducer → small tested fix → reviewer → trusted contributor.</p>`)}
@@ -596,7 +670,8 @@ function documentHTML(onePage){
   ${secHtml(21,"Risk analysis and alternative paths",table(["Risk","Severity","Mitigation"],p.risks.map(r=>[esc(r.risk),esc(r.severity),esc(r.mitigation)]))
     +`<p>Alternative sector: <strong>${esc(alt.name)}</strong>. Transferable core: ${esc(sec.transferable.join(", "))}.</p>`)}
   ${secHtml(22,"Sources and references",`<ul>${SOURCES.map(s=>`<li><a href="${s.url}">${esc(s.label)}</a> — verified ${s.date}</li>`).join("")}</ul>
-    <p>Representative companies/investors are ecosystem examples, not funding claims. Repository identities verified via GitHub API, 2026-12-14.</p>`)}
+    <p>Representative companies/investors are ecosystem examples, not funding claims. Repository identities verified via GitHub API, 2026-12-14.</p>
+    <p>Achievement engine: ${p.habits.sources.map(esc).join(" ")}</p>`)}
   ${secHtml(23,"Personal commitment statement",`<p>I will become a ${esc(role().name.toLowerCase())} in ${esc(sec.name.toLowerCase())} by engineering my circumstances, not by waiting for motivation. My first commitment starts this week, my evidence is public, and I review and adapt quarterly.</p><p>Signed: ______________________ &nbsp; Date: ${date}</p>`)}
   <div class="pagenum">SelfPath · ${date}</div>`;
 }
@@ -690,6 +765,14 @@ function bind(){
   document.querySelectorAll("[data-commit]").forEach(el=>el.onclick=()=>{
     state.commitments.push({capability:el.dataset.commit,circumstance:el.dataset.circ,responsibility:"",deadline:"",accountability:"",done:false});
     el.textContent="Committed ✓ — see below / operating system"; save();
+  });
+  document.querySelectorAll("[data-vote]").forEach(el=>el.onchange=()=>{
+    const today=new Date().toISOString().slice(0,10);
+    state.votes=state.votes||{}; state.votes[today]=state.votes[today]||[];
+    const i=Number(el.dataset.vote), at=state.votes[today].indexOf(i);
+    if(el.checked&&at<0)state.votes[today].push(i);
+    if(!el.checked&&at>=0)state.votes[today].splice(at,1);
+    render();
   });
   document.querySelectorAll("[data-commit-done]").forEach(el=>el.onchange=()=>{
     state.commitments[Number(el.dataset.commitDone)].done=el.checked; save();
