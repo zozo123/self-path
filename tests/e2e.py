@@ -20,6 +20,11 @@ with sync_playwright() as pw:
 
     # Stage 1: answer first questions, navigate back and forth without losing data
     page.click("text=Begin →")
+    img = page.get_attribute(".qphoto img", "alt")
+    assert img and "telescope" in img.lower(), f"question photo alt: {img}"
+    assert "sector ranking" in page.content(), "essence/scope caption missing"
+    page.wait_for_timeout(700)
+    page.screenshot(path="/tmp/selfpath-question.png")
     page.click("text=Machines that move in the physical world")
     page.click("text=How machines learn and reason")
     page.click("text=Next question")
@@ -79,6 +84,10 @@ with sync_playwright() as pw:
     printed = page.evaluate("window.__printed === true")
     doc = page.evaluate("document.querySelector('#print-area').innerText")
     assert printed, "print not triggered"
+    # Local mentor panel renders with model picker + size warning, WITHOUT downloading
+    assert "Local mentor" in page.content()
+    assert "SmolLM2 360M" in page.content()
+    assert "Download starts only when you click load" in page.content()
     for section in ["Executive summary", "Circumstance engineering strategy",
                     "First 30-day action plan", "Personal commitment statement", "Sources and references"]:
         assert section in doc, f"PDF missing {section}"

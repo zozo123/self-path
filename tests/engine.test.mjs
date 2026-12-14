@@ -98,3 +98,35 @@ test("achievement engine: keystone habits, four laws, compounding", () => {
   assert.match(q.habits.keystone[0].habitStack, /coffee/);
   assert.match(q.habits.keystone[0].implementationIntention, /four days/);
 });
+
+import { buildMentorPrompt, MENTOR_MODELS, MENTOR_TASKS } from "../src/mentor.js";
+import { existsSync, statSync } from "node:fs";
+
+test("local mentor prompt builder: grounded, compact, all tasks", () => {
+  const a = personas.roboticsUndergrad;
+  const p = buildPlan(a);
+  for (const t of MENTOR_TASKS) {
+    const msgs = buildMentorPrompt(t.id, a, p, sectorById(p.sector), { name: "Research engineer" });
+    const text = msgs.map(m => m.content).join("\n");
+    assert.ok(text.includes(p.identity), t.id);
+    assert.ok(text.includes("Robotics"), t.id);
+    assert.ok(text.length < 2400, `${t.id} prompt too long for small model: ${text.length}`);
+    assert.match(text, /Never invent/);
+  }
+  assert.equal(MENTOR_MODELS.length, 3);
+  assert.ok(MENTOR_MODELS.every(m => m.repo.includes("/") && m.sizeMB > 50));
+});
+
+test("question photo assets: all 14 exist, sane total weight", () => {
+  const ids = ["curiosity","problem","emulate","build","mode","orientation","field",
+    "level","skills","hours","geo","risk","values","environment"];
+  let total = 0;
+  for (const id of ids) {
+    const path = new URL(`../assets/questions/${id}.jpg`, import.meta.url);
+    assert.ok(existsSync(path), `missing ${id}.jpg`);
+    const size = statSync(path).size;
+    assert.ok(size < 260_000, `${id}.jpg too big: ${size}`);
+    total += size;
+  }
+  assert.ok(total < 2_600_000, `total photo weight ${total}`);
+});
